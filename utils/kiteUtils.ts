@@ -1,5 +1,5 @@
 import { sleep } from "https://esm.sh/@supabase/auth-js@2.69.1/dist/module/lib/helpers.js";
-import { toISTString } from "./dateUtils.ts";
+import { toISTWithTime } from "./dateUtils.ts";
 import { Candle, Instrument,KITE_ORDER_STATUS, TRANSACTION_TYPE,KiteOrderParams } from "./types.ts";
 const KITE_API_KEY = Deno.env.get("KITE_API_KEY")!;
 import Papa from 'https://esm.sh/papaparse@5.4.1'
@@ -18,8 +18,8 @@ export const getHistoricalCandles = async (
   let retries = 0;
 
   do {
-    const from = toISTString(new Date(new Date().getTime() - intervalValue)); // format: YYYY-MM-DD HH:mm:ss
-    const to = toISTString(new Date()); // format: YYYY-MM-DD HH:mm:ss
+      const from = toISTWithTime(new Date(new Date().getTime() - intervalValue)).dateString; // format: YYYY-MM-DD HH:mm:ss
+    const to = toISTWithTime(new Date()).dateString; // format: YYYY-MM-DD HH:mm:ss
     url=`https://api.kite.trade/instruments/historical/${instrument.instrument_token}/${interval}?from=${from}&to=${to}`;
     const todaysDate = to.split(" ")[0];
     console.log(
@@ -167,7 +167,7 @@ export const fetchInstruments = async (access_token: string) => {
      exchange: row.exchange,
      segment: row.segment,
      instrument_type: row.instrument_type,
-     created_at: toISTString(new Date())
+     created_at: toISTWithTime(new Date()).dateString
    }))
 
    if (rowsToInsert.length === 0) {

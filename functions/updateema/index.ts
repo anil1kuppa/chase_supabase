@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { toISTString } from '../../utils/dateUtils.ts';
+import { toISTWithTime }  from '../../utils/dateUtils.ts';
 import { Candle, CHASE_STATUS, Instrument, TRANSACTION_TYPE } from '../../utils/types.ts';
 import { postToSlack } from '../../utils/slackMessage.ts';
 import { getChaseStatus, updateChaseStatus,getUserConfig } from '../../utils/supabaseUtils.ts';
@@ -357,7 +357,8 @@ serve(async () => {
   }
   const now = new Date();
 
-  const to = toISTString(now);
+  const {dateString:to,hours:hour} = toISTWithTime(now);
+
 
   // Step 3: For each instrument, call Kite historical API and calculate 40 EMA
   const results = await Promise.all(
@@ -424,8 +425,28 @@ serve(async () => {
       return new Response('EMA insert failed', { status: 500 });
     }
     //generate signal
-    await generateSignal(accessToken,instruments, to);
-    console.log('Generated signal');
+    if (hour !== 16) {
+      await generateSignal(accessToken,instruments, to);
+      console.log('Generated signal');
+    } else {
+      console.log('Skipping signal generation at hour 16');
+      // Update chase_status to AWAITING_SIGNAL if it's AWAITING_LONG or AWAITING_SHORT
+      const chaseStatusData = await getChaseStatus();
+      if (chaseStatusData &&
+          (chaseStatusData.current_status === CHASE_STATUS.AWAITING_LONG ||
+           chaseStatusData.current_status === CHASE_STATUS.AWAITING_SHORT)) {
+        const { success, error } = await updateChaseStatus({
+          current_status: CHASE_STATUS.AWAITING_SIGNAL,
+          last_modified_at: to,
+          is_signal_breaching_tolerance: false,
+        });
+        if (success) {
+          console.log('Chase status updated to AWAITING_SIGNAL at hour 16');
+        } else {
+          console.error('Error updating chase_status:', error);
+        }
+      }
+    }
     return new Response('EMA Insert complete', { status: 200 });
   }
 

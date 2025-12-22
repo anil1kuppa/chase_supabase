@@ -3,7 +3,7 @@
 import { serve } from "https://deno.land/std@0.177.0/http/server.ts";
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
-import { toISTString } from "../../utils/dateUtils.ts"; // your utility function
+import { toISTWithTime } from "../../utils/dateUtils.ts"; // your utility function
 import { fetchInstruments } from "../../utils/kiteUtils.ts"; // your utility function
 
 // Supabase environment variables
@@ -20,7 +20,7 @@ serve(async (req) => {
     }
 
     // Convert current date to IST
-    const istDateStr = toISTString(new Date());
+    const istDateStr = toISTWithTime(new Date()).dateString;
     
     // Insert record
     const { error } = await supabase.from("accesstoken").insert({
