@@ -17,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: supabase/setup-cli@v2.67.1
+      - uses: supabase/setup-cli@v1.6.0
         with:
           version: latest
 
