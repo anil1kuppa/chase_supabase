@@ -1,7 +1,7 @@
 /// <reference lib="deno.ns" />
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import {Order} from '../../utils/types.ts';
+import {Order} from '../utils/types.ts';
 
 const KITE_API_KEY = Deno.env.get("KITE_API_KEY")!;
 const supabaseUrl =Deno.env.get("LOCAL_DEV_SUPABASE_URL") ??Deno.env.get("SUPABASE_URL")!

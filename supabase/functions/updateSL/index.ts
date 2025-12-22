@@ -1,18 +1,18 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { toISTWithTime ,openMinutes,closeMinutes,rolloverMinutes} from '../../utils/dateUtils.ts';
+import { toISTWithTime ,openMinutes,closeMinutes,rolloverMinutes} from '../utils/dateUtils.ts';
 import {
   calculate40EMA,
   getHistoricalCandles,getLTP,
   placeSL,
-  rollOver} from '../../utils/kiteUtils.ts';
+  rollOver} from '../utils/kiteUtils.ts';
 import {
   getChaseStatus,
   getPreviousTradingDay,
   updateChaseStatus,insertIntoChaseLog,getUserConfig
-} from '../../utils/supabaseUtils.ts';
-import { CHASE_STATUS, Instrument,TRANSACTION_TYPE } from '../../utils/types.ts';
-import { postToSlack } from '../../utils/slackMessage.ts';
+} from '../utils/supabaseUtils.ts';
+import { CHASE_STATUS, Instrument,TRANSACTION_TYPE } from '../utils/types.ts';
+import { postToSlack } from '../utils/slackMessage.ts';
 
 const supabaseUrl =Deno.env.get("LOCAL_DEV_SUPABASE_URL") ??Deno.env.get("SUPABASE_URL")!
 const supabaseServiceRoleKey =
