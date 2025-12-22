@@ -1,4 +1,8 @@
-export const toISTString = (date: Date): string => {
+export const openMinutes = 9 * 60 + 16; // 09:16
+export const closeMinutes = 15 * 60 + 29; // 15:29
+export const rolloverMinutes = 15 * 60 + 0; // 15:00
+
+export const toISTWithTime = (date: Date): { dateString: string; hours: number; minutes: number } => {
   const formatter = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Kolkata",
     year: "numeric",
@@ -18,5 +22,9 @@ export const toISTString = (date: Date): string => {
   const minute = parts.find((p) => p.type === "minute")?.value;
   const second = parts.find((p) => p.type === "second")?.value;
 
-  return `${year}-${month}-${day} ${hour}:${minute}:${second}`;
-};
+  return {
+    dateString: `${year}-${month}-${day} ${hour}:${minute}:${second}`,
+    hours: parseInt(hour || "0"),
+    minutes: parseInt(minute || "0"),
+  };
+}

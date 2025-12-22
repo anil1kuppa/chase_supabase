@@ -1,6 +1,6 @@
 import { serve } from 'https://deno.land/std@0.177.0/http/server.ts';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.49.4';
-import { toISTString } from '../../utils/dateUtils.ts';
+import { toISTWithTime ,openMinutes,closeMinutes,rolloverMinutes} from '../../utils/dateUtils.ts';
 import {
   calculate40EMA,
   getHistoricalCandles,getLTP,
@@ -34,19 +34,10 @@ serve(async (_req) => {
     let instrument: Instrument;
     // Get IST datetime string
     const now = new Date();
-    const istDateStr = toISTString(now); // format: YYYY-MM-DD HH:mm:ss
-
-    // Extract HH:mm
-    const timePart = istDateStr.split(' ')[1]; // HH:mm:ss
-    const [hourStr, minuteStr] = timePart.split(':');
-    const hour = parseInt(hourStr);
-    const minute = parseInt(minuteStr);
+    const {dateString:istDateStr,hours:hour,minutes:minute} = toISTWithTime(now); // format: YYYY-MM-DD HH:mm:ss
 
     // Compute time in minutes since midnight
     const currentMinutes = hour * 60 + minute;
-    const openMinutes = 9 * 60 + 16; // 09:16
-    const closeMinutes = 15 * 60 + 29; // 15:29
-    const rolloverMinutes = 15 * 60 + 0; // 15:00
 
     if (currentMinutes < openMinutes || currentMinutes > closeMinutes) {
       return new Response(JSON.stringify({ message: 'Markets are closed' }), {
@@ -692,7 +683,7 @@ serve(async (_req) => {
 
       // Check if SL has breached, but adjust to not use forEach which can lead to early returns
       for (const candle of candles) {
-        if (current_status === CHASE_STATUS.SHORT && candle[2] > stoploss) {
+        if (current_status === CHASE_STATUS.SHORT && candle[2] >= stoploss) {
           console.log(
             `Stoploss breached for ${instrument.tradingsymbol} at ${candle[0]}`,
           );
@@ -722,7 +713,7 @@ serve(async (_req) => {
             { status: 200 },
           );
         } 
-        else if (current_status === CHASE_STATUS.LONG && candle[3] < stoploss) {
+        else if (current_status === CHASE_STATUS.LONG && candle[3] <= stoploss) {
           console.log(
             `Stoploss breached for ${instrument.tradingsymbol} at ${candle[0]}`,
           );
@@ -752,7 +743,7 @@ serve(async (_req) => {
           );
         }
         else if (
-          current_status === CHASE_STATUS.AWAITING_LONG && candle[2] > entry_point
+          current_status === CHASE_STATUS.AWAITING_LONG && candle[2] >= entry_point
         ) {
           console.log(
             `TRANSACTION entered for long for ${instrument.tradingsymbol} at ${candle[0]}`,
@@ -800,7 +791,7 @@ serve(async (_req) => {
           );
         } 
         else if (
-          current_status === CHASE_STATUS.AWAITING_SHORT && candle[3] < entry_point
+          current_status === CHASE_STATUS.AWAITING_SHORT && candle[3] <= entry_point
         ) {
           console.log(
             `TRANSACTION entered for short for ${instrument.tradingsymbol} at ${candle[0]}`,
